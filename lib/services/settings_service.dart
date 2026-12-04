@@ -72,4 +72,30 @@ class SettingsService {
       throw Exception("Impossible de changer le nom du produit suivant: $name");
     }
   }
+
+  Stream<List<Map<String, dynamic>>> getProducts() {
+    return _firestore.collection('stocks').snapshots().map((snapshot) {
+      return snapshot.docs.map((doc) => doc.data()..['id'] = doc.id).toList();
+    });
+  }
+
+  Future<void> updateProduct(String oldName, String newName, String type, double price, int quantity) async {
+    try {
+      final newData = {
+        "name": newName,
+        "type": type,
+        "price": price,
+        "quantity": quantity
+      };
+      
+      if (oldName != newName) {
+        await _firestore.collection("stocks").doc(newName).set(newData);
+        await _firestore.collection("stocks").doc(oldName).delete();
+      } else {
+        await _firestore.collection("stocks").doc(oldName).update(newData);
+      }
+    } catch (e) {
+      throw Exception("Impossible de mettre à jour le produit: $oldName");
+    }
+  }
 }

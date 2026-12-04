@@ -101,4 +101,27 @@ class SettingsController with WidgetsBindingObserver {
       return FirestoreResult(success: false, error: e.toString());
     }
   }
+
+  Stream<List<Map<String, dynamic>>> getProducts() {
+    return _settingsService.getProducts();
+  }
+
+  Future<FirestoreResult> updateProduct(String oldName, String newName, String type, double price, int quantity) async {
+    if (newName.trim().isEmpty) {
+      return FirestoreResult(success: false, error: "Le nom ne peut pas être vide");
+    }
+    if (price < 0) {
+      return FirestoreResult(success: false, error: "Le prix ne peut pas être négatif");
+    }
+    if (quantity < 0) {
+      return FirestoreResult(success: false, error: "La quantité ne peut pas être négative");
+    }
+
+    try {
+      await _settingsService.updateProduct(oldName.trim(), newName.trim(), type, price, quantity);
+      return FirestoreResult(success: true);
+    } catch (e) {
+      return FirestoreResult(success: false, error: e.toString());
+    }
+  }
 }
